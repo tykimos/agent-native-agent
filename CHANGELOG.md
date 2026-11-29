@@ -5,6 +5,12 @@ All notable changes to ANA. Versions follow the Claude Code plugin version in `.
 
 To bring an existing ANA up to date with these changes, use the [`ana-update`](skills/ana-update/SKILL.md) skill. It compares that ANA with this repo feature by feature and ports only what you pick.
 
+## [0.28.1] — 2026-11-29
+
+### Fixed
+
+- **Chat reaches the newest Codex again.** Codex 0.17x now draws its input line with `»` instead of `›`, and its status line can show the effort as `default`. The runtime did not recognize either, so every chat message to Codex was refused as "input line is not ready". Old dialog text still visible above the input line was also read as an open dialog. Now `»` counts like `›` everywhere (input line, menus, dialogs), `default`/`auto` count as effort levels, and a Codex input line at the bottom of the screen means no dialog is open. (`channel-core.js` — bring it in with `ana-update`.)
+
 ## [0.28.0] — 2026-11-25
 
 ### Added

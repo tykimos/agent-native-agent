@@ -169,8 +169,8 @@ function inputBoxReady(screen) {
   const typed = typedBelowBox(lines, bot);
   for (let i = top + 1; i < bot; i++) {
     const t = lines[i].replace(/\u00A0/g, ' ').trim();
-    if (/^[❯›>]\s+\d+\.(\s|$)/.test(t) && !typed) return false;   // 다이얼로그 메뉴 — 점 뒤 공백까지 봐야 숫자로 시작하는 입력(0.5.1, 3.14)과 구별된다
-    if (/^[❯›>]/.test(t)) return true;
+    if (/^[❯›»>]\s+\d+\.(\s|$)/.test(t) && !typed) return false;   // 다이얼로그 메뉴 — 점 뒤 공백까지 봐야 숫자로 시작하는 입력(0.5.1, 3.14)과 구별된다
+    if (/^[❯›»>]/.test(t)) return true;
   }
   return false;
 }
@@ -187,11 +187,11 @@ function codexPromptReady(lines) {
     const t = lines[i].replace(/\u00A0/g, ' ').trim();
     if (!t) continue;
     if (CODEX_HINT_LINE.test(t) && hints++ < 1) continue;
-    if (!/^\S+\s+(none|minimal|low|medium|high|xhigh|max|ultra)\s+·\s/.test(t)) return false;
+    if (!/^\S+\s+(none|minimal|low|medium|high|xhigh|max|ultra|default|auto)\s+·\s/.test(t)) return false;
     for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
       const u = lines[j].replace(/\u00A0/g, ' ').trim();
       if (!u) continue;
-      return /^›(\s|$)/.test(u) && !/^›\s+\d+\.(\s|$)/.test(u);
+      return /^[›»](\s|$)/.test(u) && !/^[›»]\s+\d+\.(\s|$)/.test(u);   // Codex 0.17x 후반은 작성줄 기호가 '»'
     }
     return false;
   }
@@ -226,7 +226,7 @@ function parseOnboarding(screen) {
     const out = onboardingDialog('theme', 'Choose your terminal theme');
     out.navigation = 'arrows';
     for (const line of lines.slice(theme + 1)) {
-      const m = line.match(/^\s*([❯›>]?)\s*[✔✓]?\s*((?:Auto \(match terminal\)|(?:Dark|Light) mode(?: \([^\n]+\))?))\s*$/);
+      const m = line.match(/^\s*([❯›»>]?)\s*[✔✓]?\s*((?:Auto \(match terminal\)|(?:Dark|Light) mode(?: \([^\n]+\))?))\s*$/);
       if (m) out.options.push({ n: out.options.length + 1, label: m[2], desc: '', cur: !!m[1], checked: null });
     }
     if (out.options.length && out.options.some(o => o.cur)) return out;
@@ -237,7 +237,7 @@ function parseOnboarding(screen) {
     out.navigation = 'arrows';
     let firstOption = -1;
     for (let i = workspace + 1; i < lines.length; i++) {
-      const m = lines[i].match(/^\s*([❯›>]?)\s*(No, exit|Yes, I trust this folder)\s*$/);
+      const m = lines[i].match(/^\s*([❯›»>]?)\s*(No, exit|Yes, I trust this folder)\s*$/);
       if (!m) continue;
       if (firstOption < 0) firstOption = i;
       out.options.push({ n: out.options.length + 1, label: m[2], desc: '', cur: !!m[1], checked: null });
@@ -260,7 +260,7 @@ function parseOnboarding(screen) {
   }
   // Safety notes contain numbered prose, not a menu. A numbered cursor would indicate a real choice.
   const notice = lines.findIndex(l => /^\s*(?:Security notes:?|A few quick notes before we get started:?)\s*$/.test(l));
-  if (notice >= 0 && /(?:Press )?Enter to continue/i.test(text) && !/^\s*[❯›>]\s*\d+\.\s/m.test(text)) {
+  if (notice >= 0 && /(?:Press )?Enter to continue/i.test(text) && !/^\s*[❯›»>]\s*\d+\.\s/m.test(text)) {
     const out = onboardingDialog('notice', lines[notice].trim());
     out.intro = lines.slice(notice + 1).filter(l => !/(?:Press )?Enter to continue/i.test(l)).join('\n').trim()
       .split(/\n\s*\n/).map(p => p.split('\n').map(l => l.trim()).join(' ')).join('\n\n');
@@ -282,9 +282,9 @@ function promptBoxVisible(lines) {
   const typed = typedBelowBox(lines, bot);
   for (let i = top + 1; i < bot; i++) {
     const t = lines[i].replace(/ /g, ' ').trim();
-    if (/^[❯›>]\s+(Submit$|Select\s)/.test(t)) return false;   // Submit 행·선택 오버레이
-    if (/^[❯›>]\s+\d+\.(\s|$)/.test(t)) { if (!typed) return false; prompt = true; continue; }   // 메뉴 — 단, 상태줄이 보이면 번호 모양으로 쓰는 글
-    if (/^[❯›>](\s|$)/.test(t)) prompt = true;
+    if (/^[❯›»>]\s+(Submit$|Select\s)/.test(t)) return false;   // Submit 행·선택 오버레이
+    if (/^[❯›»>]\s+\d+\.(\s|$)/.test(t)) { if (!typed) return false; prompt = true; continue; }   // 메뉴 — 단, 상태줄이 보이면 번호 모양으로 쓰는 글
+    if (/^[❯›»>](\s|$)/.test(t)) prompt = true;
   }
   if (!prompt) return false;
   for (let i = bot + 1; i < lines.length; i++) if (/Esc (?:to )?(cancel|(?:go )?back)|Enter (?:to )?(select|confirm|continue)/i.test(lines[i])) return false;
@@ -297,15 +297,16 @@ function dialogOpen(screen) {
   if (parseOnboarding(screen)) return true;
   const lines = screen.split('\n');
   if (promptBoxVisible(lines)) return false;
+  if (codexPromptReady(lines)) return false;   // Codex 작성줄이 맨 아래에 있으면 위쪽 글(지난 확인 창의 흔적)은 열린 창이 아니다
   const tail = lines.map((l) => l.replace(/ /g, ' ').trim()).filter(Boolean).slice(-20);
   for (const t of tail) {
     if (/^(Press )?Enter (?:to )?(select|confirm|continue)\b|(^|·\s*)Esc (?:to )?(cancel|(?:go )?back)\b|^Esc$|^to cancel$/i.test(t)) return true;   // 푸터(좁은 폭에서 쪼개진 것 포함)
     if (/· (Tab\/Arrow keys|↑\/↓) to navigate/.test(t)) return true;
     if (/trust this folder|^Do you trust/i.test(t)) return true;
-    if (/^([▔▁▂▃▄▅▆▇█]+\s*)?([❯›>]\s+)?Select (a |model|the )/i.test(t)) return true;   // 모델 선택 등 오버레이 제목
-    if (/^←\s+[☐☒]/.test(t) || /^[❯›>]\s+Submit$/.test(t)) return true;
+    if (/^([▔▁▂▃▄▅▆▇█]+\s*)?([❯›»>]\s+)?Select (a |model|the )/i.test(t)) return true;   // 모델 선택 등 오버레이 제목
+    if (/^←\s+[☐☒]/.test(t) || /^[❯›»>]\s+Submit$/.test(t)) return true;
     if (/^([▔▁▂▃▄▅▆▇█])\1{11,}$/.test(t)) return true;   // 수평 오버레이 구분선(단일 블록 문자 12+ 반복). welcome 로고 제외
-    if (/^[❯›>]\s+\d+\.\s/.test(t)) return true;
+    if (/^[❯›»>]\s+\d+\.\s/.test(t)) return true;
   }
   return false;
 }
@@ -321,7 +322,7 @@ function dialogOpen(screen) {
 //        Submit                               (다중 선택 제출 행 — 번호 없음)
 //   Enter to select · Tab/Arrow keys to navigate · Esc to cancel
 // 검토 화면: "Review your answers" + "● 질문" / "→ 답" + "❯ 1. Submit answers  2. Cancel"
-const DLG_OPT = /^(\s*)([❯›>]?)\s*(\d{1,2})\.\s+(.*)$/;
+const DLG_OPT = /^(\s*)([❯›»>]?)\s*(\d{1,2})\.\s+(.*)$/;
 const DLG_FOOT = /Enter (?:to )?(select|confirm|continue)|to navigate|Esc (?:to )?(cancel|(?:go )?back)|ctrl\+g to edit/i;
 // 미리보기(preview)가 붙은 질문은 보기 목록 오른쪽 칸에 '지금 커서가 있는 보기'의 미리보기 상자를 그린다:
 //   ❯ 1. Card boxes          ┌──────────────┐
@@ -376,7 +377,7 @@ function parseDialog(screen) {
   for (let i = last - 1; i >= 0; i--) {
     if (DLG_OPT.test(L[i])) { first = i; continue; }
     if (SEP_LINE(L[i]) || !L[i].trim()) { if (i < first - 6) break; continue; }
-    if (/^\s*[❯›>]?\s*Submit$/.test(L[i])) continue;              // 다중 선택 Submit 행(커서가 올라가 있을 수 있음)
+    if (/^\s*[❯›»>]?\s*Submit$/.test(L[i])) continue;              // 다중 선택 Submit 행(커서가 올라가 있을 수 있음)
     if (/^\s{2,}\S/.test(L[i]) && i > first - 4) continue;       // 옵션 설명 줄
     break;
   }
@@ -417,7 +418,7 @@ function parseDialog(screen) {
     if (inFooter && !DLG_OPT.test(l)) { out.footer += ' ' + t; continue; }   // 좁은 폭에서 줄바꿈된 푸터의 뒷부분
     const m = l.match(DLG_OPT);
     if (m) {
-      if (m[2] === '›') out.navigation = 'arrows'; // Codex: move the cursor, then confirm with Enter.
+      if (m[2] === '›' || m[2] === '»') out.navigation = 'arrows'; // Codex: move the cursor, then confirm with Enter.
       let label = m[4].trim(), checked = null;
       const cb = label.match(/^\[([ ✔✓xX])\]\s*(.*)$/);
       if (cb) { checked = cb[1] !== ' '; label = cb[2]; out.multi = true; }
@@ -425,9 +426,9 @@ function parseDialog(screen) {
         other: /^Type something\.?$/i.test(label), chat: /^Chat about this/i.test(label) });
       continue;
     }
-    if (/^[❯›>]?\s*Submit$/.test(t)) { out.submit = { cur: /^[❯›>]/.test(t) }; continue; }
-    if (/^[❯›>]?\s*Chat about this$/.test(t) && out.options.length) {   // 미리보기 질문에선 번호 없이 구분선 아래에 있다
-      out.options.push({ n: out.options[out.options.length - 1].n + 1, label: 'Chat about this', desc: '', cur: /^[❯›>]/.test(t), checked: null,
+    if (/^[❯›»>]?\s*Submit$/.test(t)) { out.submit = { cur: /^[❯›»>]/.test(t) }; continue; }
+    if (/^[❯›»>]?\s*Chat about this$/.test(t) && out.options.length) {   // 미리보기 질문에선 번호 없이 구분선 아래에 있다
+      out.options.push({ n: out.options[out.options.length - 1].n + 1, label: 'Chat about this', desc: '', cur: /^[❯›»>]/.test(t), checked: null,
         other: false, chat: true, nokey: true });
       continue;
     }

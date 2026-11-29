@@ -317,6 +317,11 @@ t('R11 inputBoxReady: Codex 작성줄(구분선 없음)은 ready, 메뉴·모델
   assert.equal(inputBoxReady('› Ask Codex to do anything\n\n  GPT-6-Astra max · ~/ana/www · 확인하세요\n  ← for agents · ? for shortcuts\n'), true, '0.17x 안내 줄');
   assert.equal(inputBoxReady('› 1. Update now\n  2. Skip\n  gpt-6 max · /tmp/p\n  ← for agents · ? for shortcuts'), false, '0.17x 번호 메뉴');
   assert.equal(inputBoxReady('› /\n  /model   choose what model\n  ← for agents · ? for shortcuts'), false, '0.17x 명령 팝업');
+  assert.equal(inputBoxReady('  Worked for 1h 3m\n» Ask Codex to do anything\n  GPT-6.2-Astra ultra · ~/ana/x · 제목 · Main [default]\n  ← for agents · ? for shortcuts'), true, '0.17x 후반 » 작성줄');
+  assert.equal(inputBoxReady('» Ask Codex to do anything\n  GPT-6.2-Sol default · ~/ana/x\n  ← for agents · ? for shortcuts'), true, 'effort default');
+  assert.equal(inputBoxReady('» 1. Yes, continue anyway\n  2. No\n  enter continue · esc back'), false, '» 메뉴');
+  const { dialogOpen } = require('./channel-core.js');
+  assert.equal(dialogOpen('  + 5 lines\n› 1. Yes, continue anyway  Apply full access\n  2. No\n  Press enter to continue\n• done\n» Ask Codex to do anything\n  GPT-6.2-Astra ultra · ~/ana/x\n  ← for agents · ? for shortcuts'), false, '지난 확인 창 흔적 위에 작성줄');
   const rule = '  ' + '─'.repeat(40);
   assert.equal(inputBoxReady(`${rule}\n  | a | b |\n${rule}\n  | 1 | 2 |\n${rule}\n• 끝\n› Ask Codex to do anything\n  gpt-6 max · ~/p\n  ← for agents · ? for shortcuts`), true, '답 속 표 가로줄이 있어도 Codex 작성줄');
 });
