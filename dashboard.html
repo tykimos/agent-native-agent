@@ -422,38 +422,51 @@ body.chat-collapsed .chat-open-btn { display: inline-flex; }
 /* 드롭다운(tmux 선택) — 채팅 헤더 아래로 펼쳐짐 */
 .conn-pop { position: absolute; top: calc(100% + 8px); left: 0; right: 0; padding: 12px; z-index: 60;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--sh-fab); cursor: default; }
-/* 새 세션 만들기(세션 목록의 + 칸)와 Codex 로그인 카드 */
-.tmux-cfg-list .ns-add { justify-content: center; gap: 8px; border-style: dashed; color: var(--text-sub); font-weight: 700; }
-.tmux-cfg-list .ns-add .plus { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid currentColor; font-size: 16px; line-height: 1; }
-.ns-form { margin: 4px 0 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
-.ns-form[hidden] { display: none; } .ns-h { font-size: 12.5px; font-weight: 700; color: var(--text); }
-.ns-name { display: flex; align-items: center; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0 10px; font-size: 14px; color: var(--text-weak); }
-.ns-name input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font-size: 14px; font-weight: 700; padding: 0 0 0 1px; }
-.ns-agents { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.ns-agent { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); cursor: pointer; font-size: 13px; }
-.ns-agent input { position: absolute; opacity: 0; pointer-events: none; } .ns-agent small { color: var(--text-weak); font-size: 11px; line-height: 1.35; }
-.ns-agent:has(input:checked) { border-color: var(--accent, var(--blue)); box-shadow: 0 0 0 1px var(--accent, var(--blue)); }
-.ns-row { display: flex; justify-content: flex-end; gap: 6px; } .ns-go { background: var(--accent, var(--blue)); color: #fff; border-color: transparent; }
-.ns-note { font-size: 11.5px; color: var(--text-weak); }
-#cxCard { background: var(--surface); border-color: var(--line); } #cxCard.on { display: block; }
-.acct-login { margin: 0 0 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); font-size: 13px; line-height: 1.5; }
-.acct-login ol { margin: 4px 0 6px 18px; padding: 0; } .acct-login a { color: var(--blue); word-break: break-all; }
-.acct-login .code { display: inline-block; margin-top: 2px; padding: 2px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); font: 700 16px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .06em; user-select: all; }
-.acct-login .st { display: flex; align-items: center; gap: 8px; color: var(--text-sub); font-size: 12px; } .acct-login .st .sp { flex: 1; } .acct-login .st .ib-btn { white-space: nowrap; flex: 0 0 auto; }
-.acct-login.err { border-color: var(--danger); color: var(--danger); }
+/* 새 세션 만들기(세션 목록의 + 칸)와 Codex 로그인 카드 — 디자인 시스템(.input/.btn/.card/.status-dot) 모양 */
+.conn-pop .tmux-cfg-list .ns-add { justify-content: flex-start; gap: 10px; margin-top: 2px; color: var(--acc); font-weight: 600; }
+.conn-pop .tmux-cfg-list .ns-add:hover { background: var(--acc-weak); }
+.tmux-cfg-list .ns-add .plus { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--acc-weak); color: var(--acc); font-size: 16px; font-weight: 600; line-height: 1; }
+.ns-form { margin: 4px 4px 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--sh-card); display: flex; flex-direction: column; gap: 12px; }
+.ns-form[hidden] { display: none; } .ns-h { font-size: 15px; font-weight: 700; color: var(--text); }
+.ns-name { display: flex; align-items: center; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0 12px; font-size: 14px; color: var(--text-weak); transition: border-color .12s, box-shadow .12s; }
+.ns-name:focus-within { border-color: var(--acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 14%, transparent); }
+.ns-name input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font-size: 14px; font-weight: 600; padding: 0 0 0 1px; }
+.ns-agents { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ns-agent { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; font-size: 13px; transition: border-color .12s, background .12s; }
+.ns-agent b { font-weight: 600; color: var(--text); }
+.ns-agent:hover { border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); }
+.ns-agent input { position: absolute; opacity: 0; pointer-events: none; } .ns-agent small { color: var(--text-weak); font-size: 11px; line-height: 1.4; }
+.ns-agent:has(input:checked) { border-color: var(--acc); background: var(--acc-weak); }
+.ns-agent:has(input:checked) b { color: var(--acc); }
+.ns-agent:has(input:focus-visible) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 30%, transparent); }
+.ns-row { display: flex; justify-content: flex-end; gap: 8px; }
+.ns-row .ib-btn { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.ns-row .ns-go { background: var(--acc); color: #fff; box-shadow: none; border-color: transparent; }
+.ns-row .ns-go:hover { background: var(--acc-strong); } .ns-row .ns-go:disabled { opacity: .5; }
+.ns-note { font-size: 11px; color: var(--text-weak); }
+#cxCard.on { display: block; }
+#cxCard .dlgcard-h { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text); margin-bottom: 8px; }
+#cxCard .dlgcard-h::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--acc); animation: connwait 1.4s ease-in-out infinite; }
+.acct-login { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text); }
+.acct-login ol { margin: 0 0 10px 18px; padding: 0; display: grid; gap: 6px; } .acct-login a { color: var(--acc); font-weight: 600; word-break: break-all; }
+.acct-login .code { display: inline-block; margin-top: 6px; padding: 6px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font: 700 18px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .12em; user-select: all; }
+.acct-login .st { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line-2); color: var(--text-sub); font-size: 12px; } .acct-login .st .sp { flex: 1; }
+.acct-login .st .ib-btn { white-space: nowrap; flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.acct-login .st .ib-btn[data-cx="restart"] { background: var(--acc); color: #fff; box-shadow: none; }
+.acct-login.err b { color: var(--danger); }
 /* tmux 세션 연결 설정 팝오버 */
 .tmux-cfg { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
 .tmux-cfg-title { font-size: 11.5px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
 .tmux-cfg-list { display: flex; flex-direction: column; gap: 4px; max-height: 160px; overflow-y: auto; overflow-x: hidden; margin-bottom: 8px; }
 .tmux-cfg-list button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer; }
-.tmux-cfg-list button:hover { border-color: var(--accent); }
+.tmux-cfg-list button:hover { border-color: var(--acc); }
 .tmux-cfg-list button.cur { border-color: var(--success); }
 .tmux-cfg-list button { overflow-wrap: anywhere; } .tmux-cfg-list button[hidden] { display: none; }
 .tmux-cfg-list button small { flex: 0 0 auto; color: var(--text-weak); font-weight: 700; }
 .tmux-cfg-list .none { color: var(--text-weak); font-size: 12px; padding: 4px; }
 .tmux-cfg-manual { display: flex; gap: 6px; }
 .tmux-cfg-manual input { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 12px; }
-.tmux-cfg-manual button { flex: 0 0 auto; padding: 6px 12px; border-radius: 7px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.tmux-cfg-manual button { flex: 0 0 auto; padding: 6px 12px; border-radius: 7px; background: var(--acc); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
 .tmux-cfg-hint { margin-top: 8px; font-size: 10.5px; color: var(--text-weak); line-height: 1.4; }
 .as-row .mini.ok { background: var(--green); } .as-row .mini.bad { background: var(--danger); }
 
@@ -583,8 +596,8 @@ body.chat-collapsed .chat-open-btn { display: inline-flex; }
 .work-more { margin-top: 14px; font-size: 12.5px; color: var(--text-weak); } .work-more button { font-size: 12.5px; color: var(--text-sub); text-decoration: underline; text-underline-offset: 2px; }
 .md-img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #fff; margin: 4px 0; }
 .md a.md-file, .md-file { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: inherit; font-weight: 500; word-break: break-all; }
-.md a.md-file:hover { border-color: var(--accent, #4a7); background: color-mix(in srgb, var(--accent, #4a7) 8%, transparent); }
-.md-file .mf-ic { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; background: var(--accent, #4a7); color: #fff; }
+.md a.md-file:hover { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 8%, transparent); }
+.md-file .mf-ic { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; background: var(--acc); color: #fff; }
 .sketch-layer { position: fixed; inset: 0; z-index: 120; background: rgba(15, 17, 21, .55); display: flex; flex-direction: column; padding: 14px; gap: 8px; } .sketch-layer[hidden] { display: none; }
 .sketch-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--surface); border-radius: 12px; padding: 8px 10px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
 .sketch-bar .sk-title { font-weight: 700; font-size: 14px; margin-right: 6px; } .sketch-bar .sp { flex: 1; } .sk-sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
@@ -764,31 +777,31 @@ body.chat-loading #connPill .dot { background: transparent !important; box-shado
 .errbar { display: none; align-items: center; gap: 8px; margin: 0 14px 8px; padding: 8px 12px; background: var(--danger-bg); border-radius: var(--r-xs); color: var(--danger); font-size: 12.5px; font-weight: 700; }
 .errbar button { margin-left: auto; font-size: 15px; color: var(--danger); }
 /* 터미널 다이얼로그 안내 카드(권한/확인 창이 열렸을 때) */
-.dlgcard { display: none; margin: 0 14px 8px; padding: 10px 12px; background: var(--blue-weak); border: 1px solid var(--blue); border-radius: var(--r-xs); }
+.dlgcard { display: none; margin: 0 14px 8px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--acc); border-radius: var(--r); box-shadow: var(--sh-card); }
 .dlgcard.on { display: block; max-height: 55dvh; overflow-y: auto; overflow-wrap: anywhere; }
 .dq-login-link { display: inline-block; padding: 10px 14px; border-radius: 8px; background: var(--blue); color: #fff; font-weight: 700; text-decoration: none; }
 .dq-notice { white-space: pre-wrap; font-size: 13px; line-height: 1.5; color: var(--text-sub); }
 .dq-login-help { color: var(--text-sub); font-size: 12px; }
-.dlgcard-h { font-size: 12.5px; font-weight: 700; color: var(--blue-700); margin-bottom: 6px; }
-.dlgcard-body { max-height: 130px; overflow: auto; margin: 0 0 8px; padding: 8px; background: var(--surface); border-radius: 6px; font: 12px/1.45 ui-monospace, Menlo, monospace; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+.dlgcard-h { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.dlgcard-body { max-height: 130px; overflow: auto; margin: 0 0 8px; padding: 8px; background: var(--surface-2); border-radius: 6px; font: 12px/1.45 ui-monospace, Menlo, monospace; color: var(--text); white-space: pre-wrap; word-break: break-word; }
 .dlgcard-keys { display: flex; flex-wrap: wrap; gap: 6px; }
-.dlgcard-keys button { min-height: 34px; padding: 4px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--text-sub); font-size: 12.5px; font-weight: 700; }
+.dlgcard-keys button { min-height: 34px; padding: 4px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--text-sub); font-size: 12.5px; font-weight: 600; }
 .dlgcard-keys button:hover { border-color: var(--blue); color: var(--text); }
 .dlgcard-keys button.primary { margin-left: auto; background: var(--blue); border-color: var(--blue); color: var(--white); }
 /* 구조화된 다이얼로그(AskUserQuestion·권한 메뉴) — 선택지를 버튼으로 */
 .dq { display: flex; flex-direction: column; gap: 8px; }
 .dq[hidden] { display: none; }
 .dq-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
-.dq-tab { padding: 2px 9px; border-radius: 999px; background: var(--surface); color: var(--text-weak); font-size: 11.5px; font-weight: 700; }
+.dq-tab { padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-weak); font-size: 11.5px; font-weight: 700; }
 .dq-tab.done { color: var(--success); }
-.dq-intro { padding: 6px 8px; border-radius: 6px; background: var(--surface); font: 12px/1.45 ui-monospace, Menlo, monospace; color: var(--text-sub); white-space: pre-wrap; word-break: break-word; max-height: 90px; overflow: auto; }
+.dq-intro { padding: 6px 8px; border-radius: 6px; background: var(--surface-2); font: 12px/1.45 ui-monospace, Menlo, monospace; color: var(--text-sub); white-space: pre-wrap; word-break: break-word; max-height: 90px; overflow: auto; }
 .dq-review { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; }
 .dq-review b { font-weight: 700; }
 .dq-title { font-size: 14px; font-weight: 700; color: var(--text); }
 .dq-opts { display: grid; gap: 6px; }
 .dq-opt { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 9px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); text-align: left; color: var(--text); }
 .dq-opt:hover:not(:disabled) { border-color: var(--blue); }
-.dq-opt.cur { border-color: color-mix(in srgb, var(--blue) 55%, var(--line)); }
+.dq-opt.cur { border-color: var(--acc); background: var(--acc-weak); }
 .dq-opt:disabled { opacity: .6; cursor: default; }
 .dq-opt .no { flex: 0 0 auto; min-width: 20px; height: 20px; border-radius: 6px; background: var(--surface-2); color: var(--text-weak); font-size: 11.5px; font-weight: 700; display: grid; place-items: center; }
 .dq-opt .cb { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; border-radius: 5px; border: 2px solid var(--line); display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; }
@@ -802,9 +815,9 @@ body.chat-loading #connPill .dot { background: transparent !important; box-shado
 .dq-prev { margin: 0; padding: 8px 10px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); white-space: pre; }
 .dq-other { display: flex; gap: 6px; }
 .dq-other input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13.5px; }
-.dq-other button { flex: 0 0 auto; height: 38px; padding: 0 12px; border-radius: 8px; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; }
+.dq-other button { flex: 0 0 auto; height: 38px; padding: 0 12px; border-radius: 8px; background: var(--blue); color: #fff; font-size: 13px; font-weight: 600; }
 .dq-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.dq-acts button { min-height: 34px; padding: 4px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--text-sub); font-size: 12.5px; font-weight: 700; }
+.dq-acts button { min-height: 34px; padding: 4px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--text-sub); font-size: 12.5px; font-weight: 600; }
 .dq-acts button:hover { border-color: var(--blue); color: var(--text); }
 .dq-acts button.primary { background: var(--blue); border-color: var(--blue); color: var(--white); }
 .dq-acts .sp { flex: 1; }
@@ -987,12 +1000,12 @@ body.drawing .fab { display: none !important; }   /* 그리는 동안은 툴바�
 .conn-pop .tmux-cfg-list { gap: 2px; max-height: 50vh; margin: 0; }
 .conn-pop .tmux-cfg-list button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; border-radius: var(--r-sm); background: none; font-size: 14px; }
 .conn-pop .tmux-cfg-list button:hover { background: var(--surface-2); }
-.conn-pop .tmux-cfg-list button.cur { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.conn-pop .tmux-cfg-list button.cur { background: var(--acc-weak); }
+.conn-pop button.cur .sname b, .conn-pop button.cur .scheck { color: var(--acc); }
 .conn-pop .sdot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 999px; background: var(--green); }
 .conn-pop button.shell .sdot { background: var(--line); }
 .conn-pop .sname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .conn-pop .sname b { font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.conn-pop button.cur .sname b { color: var(--text); }
 .conn-pop .sname small { font-size: 12px; font-weight: 600; color: var(--text-weak); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conn-pop .sname small b { font-weight: 700; color: var(--text-weak); font-size: inherit; }
 .conn-pop .scheck { flex: 0 0 auto; font-weight: 700; color: var(--text); }
