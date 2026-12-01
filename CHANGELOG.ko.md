@@ -5,6 +5,22 @@ ANA의 주요 변경 사항입니다. 버전은 `.claude-plugin/plugin.json`의 
 
 이미 쓰고 있는 ANA에 이 변경을 반영하려면 [`ana-update`](skills/ana-update/SKILL.md) 스킬을 쓰세요. 그 ANA를 이 저장소와 기능 단위로 비교하고, 고른 것만 이식합니다.
 
+## [0.29.0] — 2026-12-01
+
+### 추가
+
+- **채팅에서 새 에이전트 세션을 시작합니다.** 채팅 위 세션 선택(새 ANA에서는 비어 있음)을 열고 **+ New session** 을 누르세요. 이름을 정하고 **Claude Code** 나 **Codex** 를 고른 뒤 *Create and sign in* 을 누르면, 이 폴더에서 tmux 세션 `<ana>-<이름>` 이 뜨고 채팅이 그 세션으로 바뀌며 로그인이 채팅에서 이어집니다. Claude 는 첫 실행 화면이 채팅 카드로 오고, Codex 는 링크와 일회용 코드가 나오며 아무 기기에서 로그인하면 그 세션에서 시작됩니다. 세션 선택 옆 동그란 계정 버튼은 없앴습니다. `docs/multi-account.ko.md` 참고.
+- **Codex 세션도 계정을 따로 씁니다.** Claude 세션이 `CLAUDE_CONFIG_DIR` 을 쓰듯, Codex 세션마다 자기 `CODEX_HOME`(`~/.codex-<ana>-<이름>`, `config.toml` 은 가져오고 로그인은 가져오지 않음)을 쓸 수 있습니다. ANA 는 세션마다 그 폴더에서 대화와 계정을 읽습니다. 로그인은 Codex 의 기기 코드(`codex login --device-auth`)를 쓰고, 로그인 프로세스는 서버와 함께 멈춥니다.
+
+### 바뀜
+
+- **대시보드가 AIFactory/Assiworks 디자인 시스템을 따릅니다** ([aifactory-team/design-system](https://github.com/aifactory-team/design-system)). 키컬러는 보라 대신 **군청색**(`#1E3A8A`)입니다. zinc 회색, 6–20px 모서리(글자 버튼은 8px), 600/700 굵기, 14px 본문, Pretendard(CDN, 오프라인이면 시스템 글꼴). 세션 선택, 새 세션 폼, 로그인 카드, 확인 창 카드도 같은 모양입니다. 기본 강조색은 군청색이고, 계절색은 설정 › Accent color 의 **Seasons** 로 남았습니다(예전에 *Auto* 를 고른 사람은 그대로).
+
+### 고침
+
+- **Claude Code 2.1.3xx 에서 Claude 로그인이 다시 채팅에 보입니다.** 이 버전의 로그인 화면은 짧은 링크와 "Paste code here if prompted" 칸을 씁니다. (`channel-core.js` — `ana-update` 로 반영)
+- 세션 선택의 몇 규칙이 정의되지 않은 `--accent` 색을 써서, 수동 *Connect* 버튼에 배경이 없고 hover 테두리가 동작하지 않았습니다.
+
 ## [0.28.1] — 2026-11-29
 
 ### 고침

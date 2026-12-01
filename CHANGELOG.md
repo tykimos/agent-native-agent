@@ -5,6 +5,22 @@ All notable changes to ANA. Versions follow the Claude Code plugin version in `.
 
 To bring an existing ANA up to date with these changes, use the [`ana-update`](skills/ana-update/SKILL.md) skill. It compares that ANA with this repo feature by feature and ports only what you pick.
 
+## [0.29.0] — 2026-12-01
+
+### Added
+
+- **Start a new agent session from the chat.** Open the session picker at the top of the chat (it is empty on a fresh ANA) and press **+ New session**: give it a name, pick **Claude Code** or **Codex**, and press *Create and sign in*. ANA starts tmux session `<ana>-<name>` in this folder, switches the chat to it, and the sign-in continues in the chat — Claude's first-run screens arrive as chat cards; Codex shows a link and a one-time code, and starts in that session once you sign in on any device. The round account button next to the picker is gone. See `docs/multi-account.md`.
+- **Codex sessions get their own account too.** Each Codex session can run under its own `CODEX_HOME` (`~/.codex-<ana>-<name>`, your `config.toml` but not your login), the same way Claude sessions use `CLAUDE_CONFIG_DIR`. ANA reads each session's folder for its conversation and account. Sign-in uses Codex's device code (`codex login --device-auth`); the login process stops with the server.
+
+### Changed
+
+- **The dashboard follows the AIFactory/Assiworks design system** ([aifactory-team/design-system](https://github.com/aifactory-team/design-system)) with **navy** (`#1E3A8A`) as the key color instead of its purple: zinc grays, 6–20 px corners (8 px on text buttons), 600/700 weights, 14 px body text, Pretendard loaded from a CDN (system font offline). The session picker, the new-session form, the sign-in card and the dialog cards take the same shapes. Navy is the default accent; the seasonal palette is now the **Seasons** choice in Settings › Accent color (those who had picked *Auto* keep it).
+
+### Fixed
+
+- **Claude sign-in shows in the chat again** on Claude Code 2.1.3xx, whose login screen uses a short link and a "Paste code here if prompted" box. (`channel-core.js` — bring it in with `ana-update`.)
+- Some session-picker rules used an undefined `--accent` color: the manual *Connect* button had no background and hover borders did nothing.
+
 ## [0.28.1] — 2026-11-29
 
 ### Fixed
