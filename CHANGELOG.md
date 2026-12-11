@@ -5,6 +5,12 @@ All notable changes to ANA. Versions follow the Claude Code plugin version in `.
 
 To bring an existing ANA up to date with these changes, use the [`ana-update`](skills/ana-update/SKILL.md) skill. It compares that ANA with this repo feature by feature and ports only what you pick.
 
+## [0.29.1] — 2026-12-11
+
+### Fixed
+
+- Chat now verifies the current Codex permission mode after Codex reports a selection request. This prevents a false error after switching to Full Access on Codex CLI 0.177.0, including when the confirmation dialog overlaps chat text.
+
 ## [0.29.0] — 2026-12-01
 
 ### Added

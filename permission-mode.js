@@ -67,23 +67,47 @@ async function changeCodex(ctx, mode) {
     for (let i = 0; i < 20; i++) { const s = await ctx.ch.captureScreen(); if (pred(s)) return s; await ctx.ch.delay(150); }
     throw new Error(`Codex did not ${what} — check the terminal`);
   };
-  const choose = async (screen, pred) => {
-    const rows = menuRows(screen), from = rows.findIndex((r) => r.selected), to = rows.findIndex((r) => pred(r.label));
+  const choose = async (rows, pred) => {
+    const from = rows.findIndex((r) => r.selected), to = rows.findIndex((r) => pred(r.label));
     if (from < 0 || to < 0) throw new Error('That option is not in the Codex menu');
     if (to !== from) await key(...Array(Math.abs(to - from)).fill(to > from ? 'Down' : 'Up'));
     await key('Enter');
   };
   const before = await ctx.ch.captureScreen();
   assertIdle(before, 'permissions');
-  await key('-l', '/permissions'); await ctx.ch.delay(200); await key('Enter');
-  let screen = await wait((s) => /Update Model Permissions/.test(s), 'open its permissions menu');
-  await choose(screen, (label) => label.startsWith(target.label));
+  const openMenu = async () => {
+    await key('-l', '/permissions'); await ctx.ch.delay(200); await key('Enter');
+    const menu = await wait(s => /^\s*Update Model Permissions\s*$/m.test(s) && menuRows(s.slice(s.lastIndexOf('Update Model Permissions'))).some(r => r.selected), 'open its permissions menu');
+    return menuRows(menu.slice(menu.lastIndexOf('Update Model Permissions')));
+  };
+  await choose(await openMenu(), label => label.startsWith(target.label));
+  const newNotice = (s, prefix) => {
+    const line = `• ${prefix} ${target.label}`;
+    const count = screen => screen.split('\n').filter(row => row.trim() === line).length;
+    return count(s) > count(before);
+  };
+  const changed = s => newNotice(s, 'Permissions updated to');
+  const requested = s => newNotice(s, 'Permission selection requested:');
   if (mode === 'full') {
-    screen = await wait((s) => /Enable full access\?/.test(s) || /Permissions updated to/.test(s), 'confirm full access');
-    if (/Enable full access\?/.test(screen)) await choose(screen, (label) => /^Yes, continue/.test(label));
+    // The centered dialog can have conversation text on both sides of its buttons.
+    const confirmRows = s => {
+      const title = s.lastIndexOf('Enable full access?');
+      if (title < 0) return [];
+      const buttons = /(?:^|\s)(›\s+)?1\.\s+Yes, continue anyway\b[^\n]*\n[^\n]*?(?:^|\s)(›\s+)?2\.\s+Cancel\b/m.exec(s.slice(title));
+      if (!buttons || !!buttons[1] === !!buttons[2]) return [];
+      return [{ selected: !!buttons[1], label: 'Yes' }, { selected: !!buttons[2], label: 'Cancel' }];
+    };
+    const screen = await wait(s => confirmRows(s).length || changed(s) || requested(s), 'confirm full access');
+    const rows = confirmRows(screen);
+    if (rows.length) await choose(rows, label => label === 'Yes');
   }
-  const done = `Permissions updated to ${target.label}`;
-  await wait((s) => s.split(done).length > before.split(done).length, 'confirm the change');
+  const result = await wait(s => changed(s) || requested(s), 'confirm the change');
+  if (!changed(result)) {
+    const rows = await openMenu();
+    const applied = rows.some(r => r.label.startsWith(target.label + ' (current)'));
+    await key('Escape');
+    if (!applied) throw new Error(`Codex did not apply ${target.label}`);
+  }
   return { ok: true, mode, changed: true };
 }
 

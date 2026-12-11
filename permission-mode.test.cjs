@@ -60,3 +60,22 @@ test('Codex: refuses while it is working or has a draft', async () => {
     const f = fixture([screen]); await assert.rejects(changeCodex(f.ctx, 'ask')); assert.equal(f.calls.length, 0);
   }
 });
+
+test('Codex: verifies the current mode after a selection request in 0.177', async () => {
+  const idle = '› Ask Codex to do anything';
+  const menu = '  Update Model Permissions\n› 1. Ask for approval (current)\n  2. Approve for me\n  3. Full Access';
+  const confirm = 'Chat text    Enable full access?\nChat text      1. Yes, continue anyway\nChat text    › 2. Cancel';
+  const requested = '• Permission selection requested: Full Access\n' + idle;
+
+  for (const applied of [true, false]) {
+    const checked = applied ? menu.replace('› 1.', '  1.').replace('approval (current)', 'approval').replace('  3. Full Access', '› 3. Full Access (current)') : menu;
+    const f = fixture([idle, idle, menu, menu, confirm, confirm, requested, requested, checked, idle]);
+    const change = changeCodex(f.ctx, 'full');
+    if (applied) assert.equal((await change).mode, 'full');
+    else await assert.rejects(change, /did not apply Full Access/);
+    assert.deepEqual(f.calls.map(args => args.slice(3)), [
+      ['-l', '/permissions'], ['Enter'], ['Down', 'Down'], ['Enter'], ['Up'], ['Enter'],
+      ['-l', '/permissions'], ['Enter'], ['Escape'],
+    ]);
+  }
+});
