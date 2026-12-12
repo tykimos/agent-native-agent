@@ -187,7 +187,7 @@ function codexPromptReady(lines) {
     const t = lines[i].replace(/\u00A0/g, ' ').trim();
     if (!t) continue;
     if (CODEX_HINT_LINE.test(t) && hints++ < 1) continue;
-    if (!/^\S+\s+(none|minimal|low|medium|high|xhigh|max|ultra|default|auto)\s+·\s/.test(t)) return false;
+    if (!/^\S+\s+(none|minimal|low|medium|high|xhigh|persistent|max|ultra|default|auto)\s+·\s/.test(t)) return false;
     for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
       const u = lines[j].replace(/\u00A0/g, ' ').trim();
       if (!u) continue;

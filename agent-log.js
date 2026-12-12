@@ -81,6 +81,15 @@ function claudeSelectedModel(start, cwd, configDir = DEFAULT_CLAUDE_DIR) {
   }
   return '';
 }
+// Codex 화면의 상태줄에서 모델(slug로)과 노력. 'GPT-6.1 Terra low · ~/x' → {model: 'gpt-6.1-terra', effort: 'low'}. 'default'·'auto'는 노력 없음
+function parseCodexStatus(screen) {
+  const lines = String(screen).split('\n').map((l) => l.replace(/\u00A0/g, ' ').trim()).filter(Boolean).slice(-6);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const m = /^(gpt-[\w.]+(?:[ -][A-Za-z][\w.]*)*)\s+(none|minimal|low|medium|high|xhigh|persistent|max|ultra|default|auto)\s+·\s/i.exec(lines[i]);
+    if (m) return { model: m[1].toLowerCase().replace(/\s+/g, '-'), effort: /^(default|auto)$/i.test(m[2]) ? '' : m[2].toLowerCase() };
+  }
+  return null;
+}
 // 'gpt-6-astra' → 'GPT-6 Astra', 'gpt-5.6-sol' → 'GPT-5.6 Sol'
 function codexModelName(id) {
   const m = /^gpt-([\d.]+)(?:-(.+))?$/i.exec(String(id || ''));
@@ -384,18 +393,34 @@ function createAgentLog({ socket = '' } = {}) {
     }
   }
 
+  // Codex 상태줄('GPT-6.3-Astra high · ~/…', 예전에는 'gpt-6-astra medium · …')이 지금 모델·노력의 진실이다.
+  // 기록(rollout)은 첫 응답 뒤에야 생기고, 그 전에는 같은 폴더의 지난 대화가 잡혀 옛 모델을 보인다. 2초 캐시.
+  const statusCache = new Map();
+  function codexStatus(target) {
+    const hit = statusCache.get(target);
+    if (hit && Date.now() - hit.at < 2000) return hit.p;
+    const p = new Promise((resolve) => execFile('tmux', [...(socket ? ['-L', socket] : []), 'capture-pane', '-p', '-t', String(target)], { timeout: 2000 }, (err, out) => {
+      if (err) return resolve(null);
+      resolve(parseCodexStatus(String(out)));
+    }));
+    statusCache.set(target, { at: Date.now(), p });
+    return p;
+  }
+
   // API: 바뀐 항목만(since=rev). 처음 요청(since=0)은 최근 limit개만 준다 — 긴 세션도 가볍게.
   // since>0: 바뀐 항목만. before(위치): 그 앞의 limit개(위로 스크롤해 이전 대화). 둘 다 없으면 최근 limit개만 — 긴 세션도 바로 뜬다.
   async function read(target, since, limit = 40, before) {
     const r = await resolve(target);
     const selected = r.kind === 'claude' ? claudeSelectedModel(r.start, r.cwd, r.configDir) : '';
-    if (!r.file) return { available: false, modelName: selected };
+    const sl = r.kind === 'codex' || (!r.file && /codex/i.test(r.start || '')) ? await codexStatus(target) : null;
+    if (!r.file) return { available: false, modelName: sl ? codexModelName(sl.model) : selected, ...(sl ? { model: sl.model, effort: sl.effort } : {}) };
     const st = update(r.file, r.kind);
     // 아직 읽는 중이면 항목 대신 진행률만 — 일부만 읽은 상태로 '최근 40개'를 주면 틀린 대화가 보인다
     if (st.loading) return { available: true, loading: { done: st.loading.done - st.loading.from, total: st.loading.total - st.loading.from, ms: Date.now() - st.loading.startedAt },
       kind: st.kind, session: st.session, title: st.title, cwd: r.cwd, rev: 0, items: [] };
     const { items, page } = pageItems(st.items, since, limit, before);
-    return { available: true, kind: st.kind, session: st.session, title: st.title, model: st.model || '', modelName: st.kind === 'codex' ? codexModelName(st.model) : (modelName(st.model) || selected), effort: st.effort || '', limits: st.limits || null, permTc: st.permTc || null, permRev: st.permRev || 0, cwd: r.cwd, rev: st.rev, reset: since > st.rev, ...page, items };
+    const model = (st.kind === 'codex' && sl && sl.model) || st.model || '', effort = (st.kind === 'codex' && sl && sl.effort) || st.effort || '';
+    return { available: true, kind: st.kind, session: st.session, title: st.title, model, modelName: st.kind === 'codex' ? codexModelName(model) : (modelName(st.model) || selected), effort, limits: st.limits || null, permTc: st.permTc || null, permRev: st.permRev || 0, cwd: r.cwd, rev: st.rev, reset: since > st.rev, ...page, items };
   }
   async function image(target, ref) {
     const r = await resolve(target);
@@ -423,4 +448,4 @@ function createAgentLog({ socket = '' } = {}) {
   return { read, image, resolve, prefetch, update, logs, forget };
 }
 
-module.exports = { createAgentLog, isClaudeCommand, toolLabel, cleanUser, systemNotice, modelName, claudeSelectedModel, codexModelName, codexLimits, findCodexRollout, pageItems };
+module.exports = { parseCodexStatus, createAgentLog, isClaudeCommand, toolLabel, cleanUser, systemNotice, modelName, claudeSelectedModel, codexModelName, codexLimits, findCodexRollout, pageItems };
