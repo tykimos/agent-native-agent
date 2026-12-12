@@ -5,6 +5,14 @@ All notable changes to ANA. Versions follow the Claude Code plugin version in `.
 
 To bring an existing ANA up to date with these changes, use the [`ana-update`](skills/ana-update/SKILL.md) skill. It compares that ANA with this repo feature by feature and ports only what you pick.
 
+## [0.29.2] — 2026-12-12
+
+### Fixed
+
+- **Codex model and effort settings work with GPT-6.3 Astra.** On Codex 0.17x the chat's model picker lists **GPT-6.3 Astra** and switches to it, and offers the new **Persistent** effort level (for long-running work). The `/model` menu now shows display names (`GPT-6.3-Astra`, `GPT-6.1 Terra`) and puts Max and Ultra under *More reasoning…*; ANA follows both, and scrolls long model lists. Update Codex to 0.177 or later to get GPT-6.3 Astra.
+- **The model chip is right before the first answer.** For Codex sessions it reads the model and effort from Codex's status line (`GPT-6.3-Astra high · …`), instead of an older conversation in the same folder.
+- **The Codex model list comes from the installed `codex`** (`codex debug models`), not `~/.codex/models_cache.json`, which several Codex versions on one computer overwrite in turn — an older one could drop GPT-6.3 Astra from the list. (`channel-core.js` also recognizes `persistent` on the status line — bring it in with `ana-update`.)
+
 ## [0.29.1] — 2026-12-11
 
 ### Fixed

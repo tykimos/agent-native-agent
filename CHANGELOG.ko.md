@@ -5,6 +5,14 @@ ANA의 주요 변경 사항입니다. 버전은 `.claude-plugin/plugin.json`의 
 
 이미 쓰고 있는 ANA에 이 변경을 반영하려면 [`ana-update`](skills/ana-update/SKILL.md) 스킬을 쓰세요. 그 ANA를 이 저장소와 기능 단위로 비교하고, 고른 것만 이식합니다.
 
+## [0.29.2] — 2026-12-12
+
+### 고침
+
+- **GPT-6.3 Astra 에서 Codex 모델·노력 설정이 제대로 됩니다.** Codex 0.17x 에서 채팅의 모델 선택에 **GPT-6.3 Astra** 가 나오고 바꿀 수 있으며, 새 노력 수준 **Persistent**(오래 걸리는 작업용)도 고를 수 있습니다. `/model` 메뉴가 표시 이름(`GPT-6.3-Astra`, `GPT-6.1 Terra`)을 쓰고 Max·Ultra 를 *More reasoning…* 아래로 옮겼는데, ANA 가 둘 다 따라가고 긴 모델 목록도 스크롤합니다. GPT-6.3 Astra 를 쓰려면 Codex 를 0.177 이상으로 올리세요.
+- **첫 답변 전에도 모델 칩이 맞습니다.** Codex 세션은 같은 폴더의 지난 대화 대신 Codex 상태줄(`GPT-6.3-Astra high · …`)에서 모델과 노력을 읽습니다.
+- **Codex 모델 목록을 설치된 `codex` 에게 직접 묻습니다**(`codex debug models`). 한 컴퓨터의 여러 Codex 버전이 `~/.codex/models_cache.json` 을 번갈아 덮어써서, 옛 버전이 쓰면 GPT-6.3 Astra 가 목록에서 빠졌습니다. (`channel-core.js` 도 상태줄의 `persistent` 를 알아봅니다 — `ana-update` 로 반영)
+
 ## [0.29.1] — 2026-12-11
 
 ### 수정
