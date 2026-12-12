@@ -4,8 +4,20 @@ const path = require('node:path');
 const os = require('node:os');
 const { codexModelName } = require('./agent-log');
 const EFFORT_LABELS = { none: 'None', minimal: 'Minimal', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', persistent: 'Persistent', max: 'Max', ultra: 'Ultra' };
+// 모델 목록: 설치된 codex에게 직접 묻는다(`codex debug models`). models_cache.json은 이 컴퓨터의 여러 Codex 버전이
+// 번갈아 덮어써서(예: 데스크톱 앱의 옛 버전) 새 모델이 빠질 수 있다. 실패하면 그 캐시로. 10분 캐시.
+let catalogMemo = null;
+function debugModels() {
+  if (catalogMemo && Date.now() - catalogMemo.at < 600000) return catalogMemo.p;
+  const p = new Promise((resolve, reject) => require('node:child_process').execFile('codex', ['debug', 'models'], { timeout: 15000, maxBuffer: 8 << 20 }, (err, out) => {
+    if (err) return reject(err);
+    try { const d = JSON.parse(String(out)); if (!Array.isArray(d.models) || !d.models.length) throw new Error('empty'); resolve(d); } catch (e) { reject(e); }
+  }));
+  catalogMemo = { at: Date.now(), p }; p.catch(() => { catalogMemo = null; });
+  return p;
+}
 async function models() {
-  const data = JSON.parse(await fs.readFile(path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'models_cache.json'), 'utf8'));
+  const data = await debugModels().catch(async () => JSON.parse(await fs.readFile(path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'models_cache.json'), 'utf8')));
   return data.models.filter(m => m.visibility === 'list' && /^[\w.-]+$/.test(m.slug)).map(m => ({
     id: m.slug, name: codexModelName(m.slug), label: m.display_name || '', description: m.description || '',
     efforts: (m.supported_reasoning_levels || []).map(e => e.effort).filter(e => EFFORT_LABELS[e]), defaultEffort: m.default_reasoning_level,
