@@ -969,7 +969,14 @@ function createChannelServer(opts) {
   //  다중 선택 제출: 'Submit' 행까지 ↓ 후 Enter / 질문 탭 이동: ←/→
   async function dialogAction(r, body) {
     const { tmux } = r.ch;
-    const send = (...k) => tmux(['send-keys', '-t', r.target, ...k]);
+    // 무엇을 눌렀는지 단계별로 남긴다 — 채팅 카드가 진행 로그로 보여 준다(눌렸는지 몰라 다시 누르지 않게)
+    const log = body.log = [];
+    const keyName = (k) => ({ Escape: 'Esc', Enter: '⏎ Enter', Up: '↑', Down: '↓', Left: '←', Right: '→', Space: 'Space', 'C-u': 'Ctrl-U' }[k] || k);
+    const send = (...k) => {
+      if (k[0] === '-l') log.push(body.action === 'code' ? 'Typed the login code' : `Typed "${String(k[k.length - 1]).slice(0, 60)}"`);
+      else log.push(`Pressed ${k.map(keyName).join(' ')}`);
+      return tmux(['send-keys', '-t', r.target, ...k]);
+    };
     const screenNow = async () => parseDialog(await r.ch.captureScreen());
     const cur = await screenNow();
     const action = body.action;
@@ -1156,10 +1163,10 @@ function createChannelServer(opts) {
         const body = await jsonBody(req, res); if (!body) return;
         if (!(await hasSession())) return sendJson(res, 409, { error: `tmux target '${r.target}' not found` });
         const out = await r.enqueue(async () => { try { await ensureNotInCopyMode(); return await dialogAction(r, body); } catch (e) { return { status: 500, error: body.action === 'code' ? 'Could not send the login code to Claude' : e.message }; } });
-        if (out.error) return sendJson(res, out.status || 400, { error: out.error });
+        if (out.error) return sendJson(res, out.status || 400, { error: out.error, log: body.log || [] });
         await r.ch.delay(250);
         let after = null; try { after = parseDialog(await captureScreen()); } catch {}
-        return sendJson(res, 200, { ok: true, dialog: after });
+        return sendJson(res, 200, { ok: true, dialog: after, log: body.log || [] });
       }
 
       // 대시보드/스튜디오 확장 라우트
