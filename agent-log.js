@@ -67,6 +67,11 @@ function modelName(id) {
   const m = /^claude-([a-z]+)-(\d+(?:-\d+)*?)(?:-\d{8})?$/.exec(String(id || ''));
   return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2].replace(/-/g, '.')}` : String(id || '');
 }
+// '/model' 결과 줄 → 모델. 'Set model to `Opus 5.6` and saved as …' → 'Opus 5.6', '`claude-opus-5-6`' → 'claude-opus-5-6'. 'Kept model as …'나 다른 글은 ''
+function modelFromCommand(text) {
+  const m = /^\s*<local-command-stdout>Set model to (?:`([^`\n]+)`|([^\n<]+?)(?= and saved| for this session|\s*<|\s*$))/.exec(String(text || '').replace(/\x1b\[[\d;]*m/g, ''));
+  return m ? (m[1] || m[2]).replace(/\s*\([^)]*\)\s*$/, '').trim() : '';
+}
 // 첫 응답 전(기록에 모델이 없을 때) 선택된 모델 — 시작 옵션 --model, 그다음 설정 파일(프로젝트 local → 프로젝트 → 사용자) 순서.
 // 'opus' 같은 별칭은 'Opus'로, 'claude-opus-5-5' 같은 id는 'Opus 5.5'로 보여 준다.
 // 별칭이 가리키는 지금 버전 — 대시보드 모델 시트(MODELS)와 같은 표. 첫 응답 전에도 'Opus'가 아니라 'Opus 5.6'로 보인다
@@ -315,6 +320,11 @@ function createAgentLog({ socket = '' } = {}) {
   function ingest(st, j, off, len) {
     if (j.type === 'ai-title' && j.aiTitle) { st.title = j.aiTitle; st.rev++; return; }
     if (j.isSidechain) return;                                   // 서브에이전트 내부 대화는 숨긴다
+    // /model로 바꾸면 다음 답변을 기다리지 않고 바로 새 모델을 보여 준다
+    if (j.type === 'user' || (j.type === 'system' && j.subtype === 'local_command')) {
+      const c = j.type === 'user' ? j.message && j.message.content : j.content, picked = typeof c === 'string' ? modelFromCommand(c) : '';
+      if (picked && picked !== st.model) { st.model = picked; st.rev++; }
+    }
     if (j.type === 'attachment' && j.attachment && j.attachment.type === 'queued_command') {
       const p = j.attachment.prompt;
       userItem(st, j, typeof p === 'string' ? [{ type: 'text', text: p }] : (Array.isArray(p) ? p : []), off, len, ['attachment', 'prompt'], true);
@@ -448,4 +458,4 @@ function createAgentLog({ socket = '' } = {}) {
   return { read, image, resolve, prefetch, update, logs, forget };
 }
 
-module.exports = { parseCodexStatus, createAgentLog, isClaudeCommand, toolLabel, cleanUser, systemNotice, modelName, claudeSelectedModel, codexModelName, codexLimits, findCodexRollout, pageItems };
+module.exports = { parseCodexStatus, modelFromCommand, createAgentLog, isClaudeCommand, toolLabel, cleanUser, systemNotice, modelName, claudeSelectedModel, codexModelName, codexLimits, findCodexRollout, pageItems };

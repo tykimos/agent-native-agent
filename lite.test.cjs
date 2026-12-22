@@ -176,6 +176,16 @@ test('before the first reply the chip shows the selected model, not the Claude C
   assert.equal(claudeSelectedModel('claude', cwd, cfg), 'Fable 5.2', 'project setting wins over the user setting');
 });
 
+test('the chip follows /model right away, before the next reply', () => {
+  const { modelFromCommand, modelName } = require('./agent-log.js');
+  const out = (t) => modelName(modelFromCommand(`<local-command-stdout>${t}</local-command-stdout>`));
+  assert.equal(out('Set model to `Opus 5.6` and saved as your default for new sessions'), 'Opus 5.6');
+  assert.equal(out("Set model to `claude-opus-5-6` and saved as your default for new sessions\nClaude Code doesn't recognize the model"), 'Opus 5.6');
+  assert.equal(out('Set model to Fable 5.2 (default) and saved as your default for new sessions'), 'Fable 5.2');
+  assert.equal(out('Kept model as `Opus 5.5`'), '');
+  assert.equal(modelFromCommand('Set model to `Opus 5.6` and saved'), '', 'only the command result, not text someone typed');
+});
+
 test('agent pictures: only images, only from the agent folder or its scratchpad', async (t) => {
   const { api, stop } = await startServer({});
   t.after(stop);

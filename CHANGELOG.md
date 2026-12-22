@@ -5,6 +5,20 @@ All notable changes to ANA. Versions follow the Claude Code plugin version in `.
 
 To bring an existing ANA up to date with these changes, use the [`ana-update`](skills/ana-update/SKILL.md) skill. It compares that ANA with this repo feature by feature and ports only what you pick.
 
+## [0.29.3] — 2026-12-22
+
+### Added
+
+- **Dialog choices show progress.** Press an option on a terminal dialog card and that button turns into a progress bar, the other buttons lock, and a step log below shows which keys ANA sent and whether the terminal moved on, closed the dialog, or has not changed yet. No more pressing twice. (Includes a `channel-core.js` change — bring it in with `ana-update`.)
+
+### Changed
+
+- **Opus is Opus 5.6.** Tap the model name in the chat and pick **Opus 5.6** to switch that session. Claude Code itself decides what `opus` means, so a Claude Code that was started before it learned Opus 5.6 still switches to Opus 5.5: update Claude Code, restart the session, then pick Opus 5.6. A session resumed with `--continue` or `--resume` can keep its old model, so pick it once after the restart.
+
+### Fixed
+
+- **The model name follows `/model` right away.** After a switch, the chat kept showing the old model until the next reply; it now reads the result of `/model` itself, whether you switched in the chat or in the terminal.
+
 ## [0.29.2] — 2026-12-12
 
 ### Fixed
