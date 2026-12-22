@@ -3641,7 +3641,7 @@ $('nsForm').addEventListener('submit', async (e) => {
 // 입력창의 모델 알약: Claude Code 세션이면 모델 선택 시트, 아니면 세션 목록
 $('agentPill').addEventListener('click', (e) => { e.stopPropagation(); if (logMode && ['claude', 'codex'].includes(logKind)) openModelSheet(); else $('connPill').click(); });
 const MODELS = [
-  ['opus', 'Opus 5.5', 'Best for ambitious work'],
+  ['opus', 'Opus 5.6', 'Best for ambitious work'],
   ['fable', 'Fable 5.2', 'For the hardest problems'],
   ['sonnet', 'Sonnet 5', 'Most efficient for everyday tasks'],
   ['haiku', 'Haiku 4.5', 'Fastest answers'],

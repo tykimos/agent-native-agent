@@ -24,13 +24,13 @@ UI/UX is the point of this skill. Match the spec below exactly; it came from sid
 │               ( ↓ )                      │  jump-to-bottom, dot when new messages arrive below
 │ ╭──────────────────────────────────────╮ │
 │ │ Message ANA — Enter to send          │ │  floating, blurred, translucent card
-│ │ (+) (Opus 5.5) (🛡)(5h)(7d)  (🎤) (↑) │ │  send = theme accent; stop = light circle + 18px ■; 🛡 = permission mode
+│ │ (+) (Opus 5.6) (🛡)(5h)(7d)  (🎤) (↑) │ │  send = theme accent; stop = light circle + 18px ■; 🛡 = permission mode
 │ ╰──────────────────────────────────────╯ │
 └──────────────────────────────────────────┘
 ```
 
 - **Session combo:** dot (green alive / red not connected) + session name, ▾ at the right edge. The popup is exactly the combo's width, with 10px screen margins. Rows show the name, the agent (Claude Code / Codex, from the process or session name; strip `.exe`), msg count, and **You** only on the session *this screen* views. Elsewhere show "Open in another tab" / "Your last pick".
-- **Model pill:** shows the real model from the log (`Opus 5.5`, `GPT-6 Astra`). Tap opens the **model sheet**. Without a log it opens the session list.
+- **Model pill:** shows the real model from the log (`Opus 5.6`, `GPT-6 Astra`). Tap opens the **model sheet**. Without a log it opens the session list.
 - **Model sheet:** bottom sheet with a grab bar, ✕, and title "Model". There's one rounded group of models (name + one-line description, ✓ on the current one), then an **Effort ›** row that expands the levels, then a note: "Also becomes the default for new Claude Code sessions."
 - **Shield icon (permission mode):** right after the model pill. Neutral shield ✓ = asks before acting, blue = Plan, **red shield !** = never asks (Bypass / Full Access). Tap opens the sheet with only the permission list (`perm-only`). Refreshed every 15 s while the chat is visible. Below 380 px the round controls shrink to 36 px so the model name still fits.
 - **Permissions row:** under Effort in the model sheet. It shows the agent's current permission mode; the rows have descriptions, and modes that never ask carry a red "No prompts" tag and a confirm dialog first.
