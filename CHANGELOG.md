@@ -5,6 +5,12 @@ All notable changes to ANA. Versions follow the Claude Code plugin version in `.
 
 To bring an existing ANA up to date with these changes, use the [`ana-update`](skills/ana-update/SKILL.md) skill. It compares that ANA with this repo feature by feature and ports only what you pick.
 
+## [0.29.4] — 2026-12-22
+
+### Fixed
+
+- **A numbered list in the conversation no longer shows up as choices.** After you answered a terminal dialog (for example *Switch model?*), the dialog card could reappear with lines from the agent's last reply as options, such as a sentence about Opus 5.5 right after you picked Opus 5.6. The model itself was switched correctly. ANA now shows choices only while a dialog is really open, and never mixes in text from above it. (`channel-core.js` change — bring it in with `ana-update`.)
+
 ## [0.29.3] — 2026-12-22
 
 ### Added
