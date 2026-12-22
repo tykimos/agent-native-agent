@@ -376,6 +376,7 @@ function parseDialog(screen) {
   let first = last;
   for (let i = last - 1; i >= 0; i--) {
     if (DLG_OPT.test(L[i])) { first = i; continue; }
+    if (/^\s*▔{12,}/.test(L[i])) break;   // 확인창의 위쪽 테두리 — 그 위는 대화 본문이다(본문의 번호 목록이 선택지에 섞이지 않게)
     if (SEP_LINE(L[i]) || !L[i].trim()) { if (i < first - 6) break; continue; }
     if (/^\s*[❯›»>]?\s*Submit$/.test(L[i])) continue;              // 다중 선택 Submit 행(커서가 올라가 있을 수 있음)
     if (/^\s{2,}\S/.test(L[i]) && i > first - 4) continue;       // 옵션 설명 줄
@@ -449,6 +450,9 @@ function parseDialog(screen) {
   if (out.tabs.length || out.review.length || out.options.some((o) => o.other || o.chat)) out.kind = 'question';
   return out;
 }
+
+// 창이 실제로 열려 있을 때만 해석한다 — parseDialog만 쓰면 창이 닫힌 뒤 대화 본문의 번호 목록('1. … 2. …')이 선택지로 보인다
+const readDialog = (screen) => (dialogOpen(screen) ? parseDialog(screen) : null);
 
 // busy 판정: 하단 상태줄/스피너에서만(본문 어휘로 고착 방지 — R5)
 function detectBusy(screen) {
@@ -828,7 +832,7 @@ function createChannelServer(opts) {
       // CR3: 오버레이 다이얼로그가 열려 있으면 파싱·확정을 보류(캡처가 원장을 오염시키지 못하게)
       const dialog = dialogOpen(screen);
       if (dialog !== lastDialog) { lastDialog = dialog; broadcast({ kind: 'status', session: alive, busy, spin: lastSpin, dialog }); }
-      setDialogInfo(dialog ? parseDialog(screen) : null);   // 선택지 구조 → 채팅에서 버튼으로 렌더
+      setDialogInfo(readDialog(screen));   // 선택지 구조 → 채팅에서 버튼으로 렌더
       if (dialog) { stableCount = 0; lastFreshSig = ''; return; }
 
       const parsed = parseTranscript(stripBottomUI(history), paneWidth).map(m => ({ ...m, text: ch.redactLoginCodes(m.text) }));
@@ -977,7 +981,7 @@ function createChannelServer(opts) {
       else log.push(`Pressed ${k.map(keyName).join(' ')}`);
       return tmux(['send-keys', '-t', r.target, ...k]);
     };
-    const screenNow = async () => parseDialog(await r.ch.captureScreen());
+    const screenNow = async () => readDialog(await r.ch.captureScreen());
     const cur = await screenNow();
     const action = body.action;
     if (action === 'esc') { await send('Escape'); return { ok: true }; }
@@ -1165,7 +1169,7 @@ function createChannelServer(opts) {
         const out = await r.enqueue(async () => { try { await ensureNotInCopyMode(); return await dialogAction(r, body); } catch (e) { return { status: 500, error: body.action === 'code' ? 'Could not send the login code to Claude' : e.message }; } });
         if (out.error) return sendJson(res, out.status || 400, { error: out.error, log: body.log || [] });
         await r.ch.delay(250);
-        let after = null; try { after = parseDialog(await captureScreen()); } catch {}
+        let after = null; try { after = readDialog(await captureScreen()); } catch {}
         return sendJson(res, 200, { ok: true, dialog: after, log: body.log || [] });
       }
 
@@ -1257,7 +1261,7 @@ function resolveTarget(ROOT, env) {
 
 module.exports = {
   // 순수 함수
-  displayWidth, stripBottomUI, parseTranscript, extractDraft, detectBusy, inputBoxReady, dialogOpen, parseDialog, parseOnboarding, loginUrl, strip, norm,
+  displayWidth, stripBottomUI, parseTranscript, extractDraft, detectBusy, inputBoxReady, dialogOpen, parseDialog, readDialog, parseOnboarding, loginUrl, strip, norm,
   writeJsonAtomic, readJsonStrict,
   // 팩토리
   createChannel, createChannelServer, resolveTarget, anaNameOf, defaultSession, isAnaSession,

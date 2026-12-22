@@ -176,6 +176,15 @@ test('before the first reply the chip shows the selected model, not the Claude C
   assert.equal(claudeSelectedModel('claude', cwd, cfg), 'Fable 5.2', 'project setting wins over the user setting');
 });
 
+test('a numbered list in the conversation is not a dialog once the real one has closed', () => {
+  const { readDialog } = require('./channel-core.js'), bar = '─'.repeat(60);
+  const talk = ['⏺ 1. Update the ANA', '  2. Old sessions switch to Opus 5.5 when you pick Opus', '  3. Pick Opus 5.6 once', ''];
+  const open = [...talk, '▔'.repeat(60), '  Switch model?', '  Switching to Opus 5.6 means the full history gets re-read.', '', '  ❯ 1. Yes, switch to Opus 5.6', '    2. No, go back', '', '  enter to confirm · esc to cancel'].join('\n');
+  const closed = [...talk, '❯ /model opus', '  ⎿  Set model to Opus 5.6 and saved as your default for new sessions', '', bar, '❯ ', bar, '  ⏵⏵ auto mode on (shift+tab to cycle)'].join('\n');
+  assert.deepEqual(readDialog(open).options.map((o) => o.label), ['Yes, switch to Opus 5.6', 'No, go back']);
+  assert.equal(readDialog(closed), null);
+});
+
 test('the chip follows /model right away, before the next reply', () => {
   const { modelFromCommand, modelName } = require('./agent-log.js');
   const out = (t) => modelName(modelFromCommand(`<local-command-stdout>${t}</local-command-stdout>`));

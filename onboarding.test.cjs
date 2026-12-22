@@ -58,7 +58,7 @@ test('normal conversation does not trigger onboarding from quoted prose', () => 
 });
 const source=fs.readFileSync(require.resolve('./channel-core'),'utf8');
 const start=source.indexOf('  async function dialogAction(');
-const action=require('node:vm').runInNewContext(`(${source.slice(start,source.indexOf('  const server = http.createServer',start)).trim()})`,{parseDialog});
+const action=require('node:vm').runInNewContext(`(${source.slice(start,source.indexOf('  const server = http.createServer',start)).trim()})`,{readDialog:require('./channel-core').readDialog});
 function runner(screen) { const keys=[];return {keys,target:'onboarding-test',ch:{rememberLoginCode:()=>{},captureScreen:async()=>screen,delay:async()=>{},tmux:async args=>keys.push(args)}}; }
 test('code input is literal and transient; rejects input outside the live login prompt',async()=>{
  const r=runner(login);assert.equal((await action(r,{action:'code',code:'test-code#test-state'})).ok,true);

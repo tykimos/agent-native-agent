@@ -782,7 +782,7 @@ async function integration() {
   await ta('D12 Codex dialog pick: move to the requested row before Enter; preserve Claude shortcuts', async () => {
     const source = fs.readFileSync(path.join(ROOT, 'channel-core.js'), 'utf8');
     const actionSource = source.slice(source.indexOf('  async function dialogAction('), source.indexOf('  const server = http.createServer', source.indexOf('  async function dialogAction(')));
-    const action = require('node:vm').runInNewContext(`(${actionSource.trim()})`, { parseDialog: srv.parseDialog });
+    const action = require('node:vm').runInNewContext(`(${actionSource.trim()})`, { readDialog: require('./channel-core.js').readDialog });
     for (const marker of ['›', '❯']) {
       for (const initial of [1, 2]) {
         for (const wanted of [1, 2]) {
