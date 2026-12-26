@@ -859,6 +859,7 @@ body.chat-loading #connPill .dot { background: transparent !important; box-shado
 @media (pointer: coarse) { #ghost .tabhint { display: inline-block; font-size: 13px; font-weight: 700; height: 22px; line-height: 20px; padding: 0 12px; border-radius: 999px;
   color: var(--blue-700); border-color: var(--blue); background: var(--blue-weak); vertical-align: 1px; position: relative; }
   #ghost .tabhint::after { content: ''; position: absolute; inset: -10px -8px 0; } }   /* 줄 높이 안에 들어가게 낮추고, 누르는 영역은 위·옆으로 넓힌다 */
+.composer #ghost.over .tabhint { position: absolute; right: 8px; bottom: 2px; margin: 0; background: var(--surface); }
 .inputwrap.ghost-on textarea::placeholder { color: transparent; }
 #send { width: 42px; height: 42px; border-radius: 999px; background: var(--blue); color: var(--white); flex: 0 0 auto; display: grid; place-items: center; font-size: 18px; box-shadow: var(--sh-fab); }
 #send:disabled { opacity: .4; box-shadow: none; cursor: default; }
@@ -4247,15 +4248,19 @@ function notifyNew() { if (!atBottom) { $('jumpBtn').hidden = false; $('jumpBtn'
 /* 고스트 draft */
 let draftNow = '';
 function ghostActive() { const v = $('input').value; return !!draftNow && draftNow !== v && (v === '' || draftNow.startsWith(v)); }
-function updateGhost() { const g = $('ghost'); if (!ghostActive()) { g.innerHTML = ''; $('inputwrap').classList.remove('ghost-on'); return; }
+function updateGhost() { const g = $('ghost'); if (!ghostActive()) { const was = $('inputwrap').classList.contains('ghost-on'); g.innerHTML = ''; $('inputwrap').classList.remove('ghost-on'); if (was) autoGrow(); return; }
   const v = $('input').value; g.innerHTML = `<span class="typed"></span><span class="rest"></span><button type="button" class="tabhint" aria-label="Fill in the suggestion">Tab</button>`;
-  g.querySelector('.typed').textContent = v; g.querySelector('.rest').textContent = draftNow.slice(v.length); $('inputwrap').classList.add('ghost-on'); }
+  g.querySelector('.typed').textContent = v; g.querySelector('.rest').textContent = draftNow.slice(v.length); $('inputwrap').classList.add('ghost-on'); autoGrow(); }
 function renderDraft(t) { draftNow = t || ''; updateGhost(); }
 // 제안 글 받기 — Tab 키와 Tab 버튼(모바일) 공용
 function acceptGhost() { if (!ghostActive()) return false; $('input').value = draftNow; $('input').setSelectionRange(draftNow.length, draftNow.length); autoGrow(); updateGhost(); return true; }
 // 버튼을 눌러도 입력창 포커스(모바일 키보드)가 유지되게 pointerdown 기본 동작을 막는다
 $('ghost').addEventListener('pointerdown', (e) => { if (e.target.closest('.tabhint')) e.preventDefault(); });
 $('ghost').addEventListener('click', (e) => { if (e.target.closest('.tabhint') && acceptGhost()) $('input').focus(); });
+
+// 폭이 바뀌면(채팅 열기·화면 회전·패널 크기) 줄바꿈이 달라진다 → 높이를 다시 맞춘다
+let ghostW = 0;
+if (window.ResizeObserver) new ResizeObserver(() => { const w = $('inputwrap').clientWidth; if (w !== ghostW) { ghostW = w; if (w) autoGrow(); } }).observe($('inputwrap'));
 
 /* ================= SSE + 폴링 ================= */
 let es = null, backoff = 1000, lastSeq = 0, streamTarget = '', streamGen = 0, youKey = '', reconnectT = null;
@@ -4351,7 +4356,16 @@ setInterval(async () => {
 function showErr(m) { $('errtext').textContent = m; $('errbar').style.display = 'flex'; }
 $('errclose').onclick = () => { $('errbar').style.display = 'none'; };
 // 입력창은 약 3행까지 커지고, 그 이상은 내부 세로 스크롤(max-height는 CSS와 함께 3행 기준)
-function autoGrow() { const el = $('input'); el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 92) + 'px'; }
+// 추천 글(고스트)이 있으면 그 글과 Tab 버튼까지 다 보이게 높이를 맞춘다. 상한(180px)을 넘는 긴 글은 Tab을 오른쪽 아래에 고정한다
+function autoGrow() {
+  const el = $('input'), g = $('ghost'), on = $('inputwrap').classList.contains('ghost-on');
+  g.classList.remove('over'); el.style.height = 'auto';
+  const ph = el.placeholder; if (on) el.placeholder = '';   // 가려진 안내 문구가 높이에 끼지 않게
+  const need = on ? Math.max(el.scrollHeight, g.scrollHeight) : el.scrollHeight, cap = on ? 180 : 92;
+  if (on) el.placeholder = ph;
+  g.classList.toggle('over', on && need > cap);
+  el.style.height = Math.min(need, cap) + 'px';
+}
 const isTouch = matchMedia('(pointer: coarse)').matches;
 const normWs = (s) => s.replace(/\s+/g, ' ').trim();
 let optim = [];
